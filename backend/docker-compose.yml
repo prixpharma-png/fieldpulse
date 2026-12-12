@@ -1,0 +1,35 @@
+# FieldPulse backend: API + worker + PostgreSQL.
+# Dev:  copy .env.example to .env, then  docker compose up -d --build
+name: fieldpulse
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: fieldpulse
+      POSTGRES_USER: fieldpulse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fieldpulse-dev}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fieldpulse"]
+      interval: 5s
+      retries: 10
+  api:
+    build: .
+    env_file: .env
+    environment:
+      FP_DATABASE_URL: postgresql+psycopg://fieldpulse:${POSTGRES_PASSWORD:-fieldpulse-dev}@db:5432/fieldpulse
+    volumes: [media:/data/media]
+    ports: ["8000:8000"]
+    depends_on: {db: {condition: service_healthy}}
+    restart: unless-stopped
+  worker:
+    build: .
+    command: ["python", "-m", "fieldpulse.worker"]
+    env_file: .env
+    environment:
+      FP_DATABASE_URL: postgresql+psycopg://fieldpulse:${POSTGRES_PASSWORD:-fieldpulse-dev}@db:5432/fieldpulse
+    depends_on: {db: {condition: service_healthy}}
+    restart: unless-stopped
+volumes:
+  pgdata:
+  media:
