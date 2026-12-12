@@ -7,7 +7,7 @@ Plan: `ERPNEXT-INTEGRATION-PLAN.md` (in the project folder).
 |---|---|
 | `backend/` | Python API (FastAPI) + worker + PostgreSQL. Logins, roles, attendance, visits, leads, orders, ERPNext sync |
 | `erpnext-dev/` | Local ERPNext copy (v16.52.1, same as live) + sample data script. **Never point at live** |
-| `app/` | Flutter mobile app (next step) |
+| `app/` | Flutter mobile app: login, offline attendance (selfie + GPS), visit, order, lead. See `app/README.md` |
 
 ## Quick start (developer PC with Docker Desktop, 16 GB RAM)
 
